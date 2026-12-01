@@ -19,7 +19,7 @@ It fetches origin and prints the routes that are in progress or have no visual r
 
 ## 2. Leave out routes that already have a thread
 
-List threads in the devresults-next project (`t3_thread_list`, both unsettled and settled, and `titleContains: "Visual review"`), and also scan the other unsettled threads' titles for page names. A route has an active session when an unsettled thread covers it, whether a visual review thread or other work on the page, such as "Polish the logic checks index and detail pages". When a title doesn't say which route, read the thread's first message: the route key is in it. Treat a recently settled thread for a route that still shows as unreviewed as finished but not yet recorded, and leave the route out.
+The review threads run on the MacBook, because the brief uses its shared dev server. From the mini, pass the MacBook's `environmentId` (from `t3_environment_links`) to every T3 call. List threads in the devresults-next project (`t3_thread_list`, both unsettled and settled). Review threads are titled with their new-app path, such as `/indicators/:indicatorId/data`; older ones are titled `Visual review: <page name>`. Search for both, and also scan the other unsettled threads' titles for page names. A route has an active session when an unsettled thread covers it, whether a visual review thread or other work on the page, such as "Polish the logic checks index and detail pages". When a title doesn't say which route, read the thread's first message: the route key is in it. Treat a recently settled thread for a route that still shows as unreviewed as finished but not yet recorded, and leave the route out.
 
 Also leave out:
 
@@ -37,7 +37,7 @@ For each route, find its title and, where you can, its new-app path in `apps/web
 
 Use `t3_thread_launch` for each route, all in one parallel batch:
 
-- `title`: `Visual review: <short page name>`, in sentence case.
+- `title`: the route's new-app path from the route manifest, exactly as written there, such as `/indicators/:indicatorId/data` or `/projects/:projectId/reporting-periods/:reportingPeriodId/discussion`. When one thread covers several routes, join their paths with ` + `. When you can't find the new-app path, use the route key.
 - `clientRequestId`: `vr-<date>-<nn>`.
 - `modelSelection`: `{ instanceId: "claudeAgent", model: "claude-opus-5-5", options: [{ id: "effort", value: "high" }] }` (the `default` role in the global model roles table; use whatever that table says now).
 - `runtimeMode`: `full-access`.
