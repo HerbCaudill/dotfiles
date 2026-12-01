@@ -1,5 +1,5 @@
 # Mini only. Exposes this machine's T3 on the tailnet for the Mac, and gives Claude here the Mac's T3 tools.
-# Signing in (`claude mcp login t3-mac`) stays a manual step; see the mini skill.
+# Signing in stays a manual step that needs a tunnel to the Mac; see the mini skill.
 
 $ErrorActionPreference = "Stop"
 
@@ -14,6 +14,6 @@ if ($claude) {
   & $claude mcp get t3-mac *> $null
   if ($LASTEXITCODE -ne 0) {
     & $claude mcp add --scope user --transport http t3-mac https://herbs-macbook-pro.tailcf8536.ts.net/mcp | Out-Null
-    Write-Host "Added the t3-mac MCP server; sign in with: claude mcp login t3-mac"
+    Write-Host "Added the t3-mac MCP server; sign in as the mini skill describes"
   }
 }
