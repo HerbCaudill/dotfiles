@@ -5,7 +5,7 @@ description: Use when Herb asks to queue up routes of the devresults-next web ap
 
 # Queue visual reviews
 
-Herb is working through visual reviews of the new web app in `~/Code/DevResults/devresults-next`. Each route gets its own T3 thread. The thread reviews the page, fixes what it can, pushes to main, then shows Herb before and after screenshots and waits for his feedback. This skill is short-lived: delete it when the review push is over.
+Herb is working through visual reviews of the new web app in `~/Code/DevResults/devresults-next`. Each route gets its own T3 thread. The thread reviews the page, fixes what it can, pushes to main, then opens it in the integrated browser, shows Herb before and after screenshots and waits for his feedback. This skill is short-lived: delete it when the review push is over.
 
 The visual review records live in `tests/e2e/coverage/reviews` (see "Visual reviews" in `tests/e2e/coverage/README.md`). A route is `reviewed` once Herb approves it, `in-progress` once he has given feedback that's still being worked on, and has no `visual` entry before anyone has looked.
 
