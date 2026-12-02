@@ -2,10 +2,13 @@
 
 import { execSync } from "child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs"
+import { homedir } from "os"
 import { dirname, join, resolve } from "path"
 import { fileURLToPath } from "url"
 
-const PROJECT_DIR = "/Users/herbcaudill/Code/HerbCaudill"
+// Canonical clone locations: ~/Code/HerbCaudill on the Mac, C:\Code\HerbCaudill on the mini.
+const PROJECT_DIR =
+  process.platform === "win32" ? "C:\\Code\\HerbCaudill" : join(homedir(), "Code", "HerbCaudill")
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const TEMPLATES_DIR = join(__dirname, "templates")
 
@@ -255,7 +258,7 @@ function main() {
   run("pnpm build", projectPath)
 
   // Initialize git and push to GitHub
-  run("git init", projectPath)
+  run("git init -b main", projectPath)
   run("git add .", projectPath)
   run(
     'git commit -m "Scaffold mobile-ready PWA" -m "Start with install icons, explicit app updates, and an immobile responsive shell."',
@@ -266,8 +269,12 @@ function main() {
   // Initialize beads issue tracker
   run("bd init --agents-profile minimal", projectPath)
 
-  // Open in VS Code
-  run(`code ${projectPath}`, projectPath)
+  // Open in VS Code where it's installed; the project is complete either way
+  try {
+    run(`code ${projectPath}`, projectPath)
+  } catch {
+    console.log(`\nVS Code isn't on the PATH; open ${projectPath} yourself.`)
+  }
 
   console.log(`\n✅ Project ${projectName} scaffolded successfully!`)
 }
