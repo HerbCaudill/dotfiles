@@ -20,6 +20,8 @@ try {
     [IO.File]::WriteAllText((Join-Path $m.paths.runtime 'blobs\proof.txt'),'paired snapshot')
     $snapshot=Snapshot-OwnedData $m
     if($snapshot.sourceDatabase -cne $m.catalog -or $snapshot.blobs.bytes -ne 15){throw 'Owned coordinated snapshot receipt differs'}
+    $writable=$true;try{[IO.File]::Open((Join-Path $snapshot.blobs.path 'proof.txt'),'Open','Write').Dispose()}catch{$writable=$false}
+    if($writable){throw 'Snapshot files accept writes; a stray formatter could change their hashes'}
     $foreign=$m.PSObject.Copy();$foreign.ownerToken=[guid]::NewGuid().ToString()
     $refused=$false;try{Remove-OwnedData $foreign $false}catch{$refused=$true}
     if(-not $refused -or -not(Assert-Catalog $m)){throw 'Foreign token did not preserve catalog'}
@@ -35,7 +37,7 @@ try {
     if((Get-BlobDigest (Join-Path $m.paths.runtime 'blobs')).sha256 -cne $snapshot.blobs.sha256){throw 'Owned blob restore differs'}
     Remove-OwnedData $m $false
     $created=$false
-    @{passed=6;scope='Tiny owned SQL/blob snapshot, foreign-token refusal, reset/drop, checksummed restore, data and blob preservation'} | ConvertTo-Json -Compress
+    @{passed=7;scope='Tiny owned SQL/blob snapshot, write-protected snapshot files, foreign-token refusal, reset/drop, checksummed restore, data and blob preservation'} | ConvertTo-Json -Compress
 } finally {
     if($created -and (Assert-Catalog $m)){[void](Invoke-Sql "DROP DATABASE $(Sql-Identifier $m.catalog)")}
     if(Test-Path -LiteralPath $root){Remove-Item -LiteralPath $root -Recurse -Force}

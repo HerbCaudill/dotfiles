@@ -342,6 +342,11 @@ function Recover-OwnedSnapshot($Manifest) {
     [void](Invoke-Sql "ALTER DATABASE $(Sql-Identifier $Manifest.catalog) SET READ_WRITE WITH NO_WAIT")
     Write-JsonAtomic $path @{environmentId=$Manifest.id;ownerToken=$Manifest.ownerToken;phase='recovered';snapshotRevision=$state.snapshotRevision;buildRevision=$Manifest.revision}
 }
+# Snapshots are immutable. Deny in-place writes to every file below the directory, so a stray formatter or editor fails instead of changing hashed bytes. Reads, new files and deletion still work, and Copy-Item does not carry the rule to restored copies.
+function Protect-SnapshotFiles([string]$Directory) {
+    & icacls $Directory /deny '*S-1-1-0:(OI)(IO)(WD,AD,WEA,WA)' | Out-Null
+    if($LASTEXITCODE -ne 0){Deny 'Could not write-protect snapshot files'}
+}
 function Snapshot-OwnedData($Manifest) {
     Assert-Runtime $Manifest
     Stop-OwnedSupervisor $Manifest
@@ -375,6 +380,7 @@ function Snapshot-OwnedData($Manifest) {
         if($schema.Rows.Count -ne 1){Deny 'Owned catalog has no unique schema hash'}
         $receipt=@{version=1;sourceDatabase=$Manifest.catalog;sourceInstance=$Manifest.data.instance;revision=$Manifest.revision;schemaHash=[string]$schema.Rows[0]._Value;coordination=@{method='writers-paused';startedAt=$started;completedAt=[datetime]::UtcNow.ToString('o');evidence='Owned supervisor stopped, no other SQL sessions, owned catalog held read-only during SQL and blob capture'};sql=@{path=$backup;sha256=(Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash.ToLowerInvariant();allocatedBytes=$allocated};blobs=@{path=$blobs;sha256=$digest.sha256;bytes=$digest.bytes}}
         Write-JsonAtomic (Join-Path $directory 'snapshot.json') $receipt
+        Protect-SnapshotFiles $directory
         return $receipt
     } finally {if($readOnly){[void](Invoke-Sql "ALTER DATABASE $catalog SET READ_WRITE WITH NO_WAIT")};Write-JsonAtomic $snapshotState @{environmentId=$Manifest.id;ownerToken=$Manifest.ownerToken;phase='stopped';snapshotRevision=$Manifest.revision;buildRevision=$Manifest.revision;path=$directory}}
 }
