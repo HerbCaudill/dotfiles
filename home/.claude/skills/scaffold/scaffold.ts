@@ -269,6 +269,17 @@ function main() {
   // Initialize beads issue tracker
   run("bd init --agents-profile minimal", projectPath)
 
+  // bd init writes beads boilerplate into AGENTS.md and creates CLAUDE.md. Keep AGENTS.md as the
+  // only instructions file, with a short pointer to `bd prime` in place of the boilerplate.
+  copyTemplate("AGENTS.md", join(projectPath, "AGENTS.md"), vars)
+  rmSync(join(projectPath, "CLAUDE.md"), { force: true })
+  run("git add -A", projectPath)
+  run(
+    'git commit -m "Replace beads boilerplate with a pointer to bd prime" -m "AGENTS.md is the only instructions file; bd prime supplies the task-tracking workflow."',
+    projectPath,
+  )
+  run("git push", projectPath)
+
   // Open in VS Code where it's installed; the project is complete either way
   try {
     run(`code ${projectPath}`, projectPath)

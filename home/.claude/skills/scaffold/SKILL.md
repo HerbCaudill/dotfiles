@@ -64,7 +64,7 @@ The script:
 - Formats everything with Oxfmt
 - Runs tests and the production build before the initial commit and GitHub push
 - Verifies real service-worker updates with two windows on an isolated production preview origin
-- Initializes beads with the minimal agents profile
+- Initializes beads with the minimal agents profile, then replaces the instruction boilerplate it writes with a short `AGENTS.md` that points to `bd prime` and removes the `CLAUDE.md` it creates
 - Opens the project in VS Code
 
 ## Result
@@ -97,6 +97,7 @@ The script:
 ├── playwright.pwa.config.ts # Real production worker update check
 ├── tsconfig.json
 ├── tsconfig.app.json
+├── AGENTS.md            # Dev commands + pointer to bd prime
 ├── components.json      # shadcn config
 ├── .oxfmtrc.json
 └── package.json
