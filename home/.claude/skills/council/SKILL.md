@@ -50,7 +50,7 @@ Then answer Herb as one voice, following his communication preferences:
 2. Give the reasoning that carried the council.
 3. If real disagreement survived round 2, say so: who held which view, why it matters, and your call between them. Skip this when they converged.
 4. Mention anything the discussion changed, such as a member dropping a view or an error caught in round 2, only if it affects how much Herb should trust the answer.
-5. End with one line naming the members, such as "Council: Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon, 2 rounds."
+5. End with one line naming the models that sat on the council and the number of rounds.
 
 Don't paste the members' raw answers. Offer them if Herb wants to see them.
 
