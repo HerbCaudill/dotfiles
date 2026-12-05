@@ -26,6 +26,12 @@ A failed run is reported, not retried on another model, because the role is a de
 
 Antigravity takes the prompt as a stream-json message on standard input, since a long prompt can exceed the Windows command line limit. Its headless default lets the agent write files, so a read-only run passes session settings that deny every action except reading.
 
+## Council
+
+`llm council < brief.md` puts a question to every role whose name starts with `council-`, read-only and in parallel. In round 1 each member answers on its own. In round 2 each member reads the others' answers, labeled "Member A" and "Member B" rather than by model so no one defers to a name, and gives a revised answer. The round prompts are `scripts/llm/councilRound1.prompt.md` and `councilRound2.prompt.md`.
+
+The answers go to a run folder, a new temporary one unless `--out` names it, as `brief.md`, `round-1/<member>.md` and `round-2/<member>.md`. Standard output lists each file with its model. A member that fails is listed as failed and left out of round 2; if fewer than two answer in round 1, there's no round 2 and the command exits with code 1. `llm council` doesn't synthesize: the caller, which knows the conversation, reads the answers and writes the synthesis. The `council` skill does that.
+
 ## Adding a harness
 
 Write an adapter in `scripts/llm/harnesses.ts` and list it in `HARNESSES`. An adapter has the title the roles table uses, builds its command from a request and a role, and reads its final message.

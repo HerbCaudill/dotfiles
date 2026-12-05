@@ -1,11 +1,13 @@
-import { readFileSync } from "node:fs"
-import { resolve as resolvePath } from "node:path"
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve as resolvePath } from "node:path"
 import { parseArgs } from "node:util"
 import { INSTRUCTIONS_PATH } from "./constants.ts"
 import { executeInvocation } from "./executeInvocation.ts"
 import { HARNESSES } from "./harnesses.ts"
 import { parseRoles } from "./parseRoles.ts"
 import { resolveRole } from "./resolveRole.ts"
+import { COUNCIL_ROLE_PREFIX, runCouncil, type CouncilResult } from "./runCouncil.ts"
 import { runLlm } from "./runLlm.ts"
 import type { Role, Sandbox } from "./types.ts"
 
@@ -13,6 +15,7 @@ import type { Role, Sandbox } from "./types.ts"
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   if (command === "run") return run(args)
+  if (command === "council") return council(args)
   if (command === "resolve") return resolve(args)
   if (command === "roles") return printRoles()
   console.error(USAGE)
@@ -49,6 +52,79 @@ async function run(
   )
   console.error(`llm ${describeRole(role)}`)
   process.stdout.write(output)
+}
+
+/**
+ * Hold a council on a brief from standard input. Writes every answer to a run folder and prints
+ * an index of the files, so the caller can read them and write the synthesis.
+ */
+async function council(
+  /** Command line arguments. */
+  args: string[],
+) {
+  const { values } = parseArgs({
+    args,
+    options: { cwd: { type: "string" }, out: { type: "string" }, timeout: { type: "string" } },
+  })
+  const brief = readFileSync(0, "utf8")
+  const roles = readRoles()
+  const result = await runCouncil(
+    { brief },
+    {
+      ask: async (role, prompt) => {
+        console.error(`llm council: asking ${describeRole(role)}`)
+        const { output } = await runLlm(
+          {
+            cwd: values.cwd,
+            prompt,
+            role: role.name,
+            sandbox: "read-only",
+            timeoutMs: values.timeout ? Number(values.timeout) : undefined,
+          },
+          { execute: executeInvocation, harnesses: HARNESSES, roles },
+        )
+        console.error(`llm council: ${role.name} answered`)
+        return output
+      },
+      roles,
+    },
+  )
+  const outDir = values.out ? resolvePath(values.out) : mkdtempSync(join(tmpdir(), "llm-council-"))
+  process.stdout.write(writeCouncil(outDir, brief, result))
+  if (result.rounds.length < 2) process.exitCode = 1
+}
+
+/** Write a council's brief and answers to a folder and return an index of the files. */
+function writeCouncil(
+  /** Folder to write to. */
+  outDir: string,
+  /** The brief the members answered. */
+  brief: string,
+  /** The council's answers. */
+  result: CouncilResult,
+): string {
+  mkdirSync(outDir, { recursive: true })
+  writeFileSync(join(outDir, "brief.md"), brief)
+  const lines = [`Council run: ${outDir}`]
+  result.rounds.forEach((round, index) => {
+    const roundDir = join(outDir, `round-${index + 1}`)
+    mkdirSync(roundDir, { recursive: true })
+    lines.push("", `Round ${index + 1}`)
+    for (const { error, output, role } of round) {
+      const member = role.name.slice(COUNCIL_ROLE_PREFIX.length)
+      const label = `${member} (${role.model})`
+      if (output === undefined) {
+        lines.push(`- ${label}: failed: ${error}`)
+        continue
+      }
+      const path = join(roundDir, `${member}.md`)
+      writeFileSync(path, output)
+      lines.push(`- ${label}: ${path}`)
+    }
+  })
+  if (result.rounds.length < 2)
+    lines.push("", "Fewer than two members answered, so there was no round 2.")
+  return `${lines.join("\n")}\n`
 }
 
 /** Print a role's harness, model and effort as JSON. */
@@ -89,6 +165,7 @@ function describeRole(
 
 const USAGE = `Usage:
   llm run --role <name> [--image file]... [--sandbox mode] [--schema file] [--cwd dir] [--timeout ms] < prompt
+  llm council [--cwd dir] [--out dir] [--timeout ms] < brief
   llm resolve --role <name>
   llm roles`
 

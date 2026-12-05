@@ -51,13 +51,16 @@ Prefer TypeScript, React, Vite, pnpm, oxfmt, Vitest, Playwright, Tabler icons, a
 
 When you start a thread, subagent, or delegated task, choose its settings by role and always set the effort level explicitly. Do not rely on a tool's default model or effort.
 
-| Role       | Harness     | Model             | Effort | Use for                                                                                |
-| ---------- | ----------- | ----------------- | ------ | -------------------------------------------------------------------------------------- |
-| `default`  | Claude Code | `claude-opus-5-5` | high   | Anything not listed below, especially architecture and planning, review, and UI design |
-| `author`   | Codex       | `gpt-6.2-sol`     | high   | High-volume authoring                                                                  |
-| `bulk`     | Codex       | `gpt-6.1-terra`   | low    | Simple tasks at high volume                                                            |
-| `bulk-min` | Codex       | `gpt-6-luna`      | low    | Trivial tasks at very high volume                                                      |
-| `writer`   | Antigravity | `gemini-4-neon`   | high   | Prose people read, such as the morning briefing                                        |
+| Role             | Harness     | Model              | Effort | Use for                                                                                |
+| ---------------- | ----------- | ------------------ | ------ | -------------------------------------------------------------------------------------- |
+| `default`        | Claude Code | `claude-opus-5-5`  | high   | Anything not listed below, especially architecture and planning, review, and UI design |
+| `author`         | Codex       | `gpt-6.2-sol`      | high   | High-volume authoring                                                                  |
+| `bulk`           | Codex       | `gpt-6.1-terra`    | low    | Simple tasks at high volume                                                            |
+| `bulk-min`       | Codex       | `gpt-6-luna`       | low    | Trivial tasks at very high volume                                                      |
+| `writer`         | Antigravity | `gemini-4-neon`    | high   | Prose people read, such as the morning briefing                                        |
+| `council-claude` | Claude Code | `claude-fable-5-2` | xhigh  | Council member (`llm council`)                                                         |
+| `council-codex`  | Codex       | `gpt-6.2-astra`    | xhigh  | Council member (`llm council`)                                                         |
+| `council-gemini` | Antigravity | `gemini-4-neon`    | xhigh  | Council member (`llm council`)                                                         |
 
 The bulk roles are starting points, not proven picks. Before committing a high-volume job to one, benchmark it against the next role up on a sample of the real task. The `writer` role is a trial, started on 2026-11-26, of whether Gemini 4 Neon writes more naturally than the other frontier models. Herb curates this table by hand; propose changes rather than editing it. This table is the single source of truth for model choice: the `llm` CLI in dotfiles reads it, so keep its columns and the exact model IDs.
 
