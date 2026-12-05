@@ -24,7 +24,7 @@ Give each member the same brief:
 - Herb's question, in his words.
 - The context they need and can't find on their own: what led to the question, constraints, decisions Herb has made, and the relevant facts from this conversation. Point to files, repositories and notes by absolute path instead of pasting them.
 - They work read-only. They may read files and search the web to inform their answer.
-- Answer on their own, in under 600 words. Lead with the answer, give the reasoning that matters, state key assumptions, and say how confident they are and what would change their mind.
+- Answer on their own. Lead with the answer, give the reasoning that matters, state key assumptions, and say how confident they are and what would change their mind.
 
 Don't tell them what you think the answer is.
 
@@ -36,7 +36,7 @@ Ask each member to:
 
 - Say what the others got right that they missed.
 - Say where they think the others are wrong, and why.
-- Give their revised answer, in under 600 words.
+- Give their revised answer.
 
 Tell them to change their view only when an argument or fact persuades them. Agreeing to agree is useless to Herb, and so is defending a position just because it was theirs.
 
