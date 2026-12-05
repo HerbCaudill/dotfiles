@@ -11,7 +11,7 @@ Use this only when Herb asks for it. It takes a few minutes and three times the 
 
 ## Members
 
-The members are the latest version of each of these, at high effort:
+The members are the latest version of each of these, at xhigh effort:
 
 - Claude Fable, on Claude
 - GPT Astra, on Codex
