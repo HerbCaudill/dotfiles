@@ -11,11 +11,15 @@ Use this only when Herb asks for it. It takes a few minutes and three times the 
 
 ## Members
 
-The members are the models of three roles in the model roles table in the global AGENTS.md: `default`, `author` and `writer`. Use each role's model and effort exactly as the table gives them. If Herb names other members for this question, use those.
+The members are the latest version of each of these, at high effort:
 
-The point is three providers. If the three roles don't cover three different providers, or a member can't run, tell Herb which one and ask whether to go ahead with the others. Don't substitute a model.
+- Claude Fable, on Claude
+- GPT Astra, on Codex
+- Gemini Neon, on Antigravity
 
-In T3 Code, resolve the models with `orchestrator_capabilities` and start each member with `delegate_task`, all three in parallel. Elsewhere, run each one with `llm run --role <role>`, which is read-only by default.
+If Herb names other members for a question, use those.
+
+In T3 Code, use `orchestrator_capabilities` to find the newest version of each model, then start each member with `delegate_task`, all three in parallel. Elsewhere, use the harness's own tools for starting agents on other providers. If a member can't run, tell Herb which one and ask whether to go ahead with the others. Don't substitute a model.
 
 ## Round 1: independent answers
 
