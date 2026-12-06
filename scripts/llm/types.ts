@@ -54,6 +54,8 @@ export type RunRequest = {
   schemaPath?: string
   /** Time limit in milliseconds. */
   timeoutMs?: number
+  /** Let the model search and read the web. */
+  web?: boolean
 }
 
 /** An adapter for one headless agent CLI. */

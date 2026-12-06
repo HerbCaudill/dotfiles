@@ -29,6 +29,27 @@ test("Claude gets read access to the images and their paths in the prompt", () =
   expect(invocation.input).toMatch(/^Describe the frames\.\n\n.*\n- \/captures\/a\/frame-01\.png/s)
 })
 
+test("Claude can search and fetch from the web in a read-only run that asks for it", () => {
+  const role: Role = {
+    effort: "high",
+    harness: "claude",
+    model: "claude-opus-5-5",
+    name: "default",
+  }
+  const toolsFor = (web?: boolean) => {
+    const { args } = HARNESSES.claude!.getInvocation({ ...request, web }, role)
+    return args[args.indexOf("--tools") + 1]
+  }
+  expect(toolsFor()).toBe("Read,Grep,Glob")
+  expect(toolsFor(true)).toBe("Read,Grep,Glob,WebSearch,WebFetch")
+})
+
+test("Codex uses live web search in a run that asks for the web", () => {
+  const role: Role = { effort: "high", harness: "codex", model: "gpt-6.1-sol", name: "author" }
+  const { args } = HARNESSES.codex!.getInvocation({ ...request, web: true }, role)
+  expect(args.join(" ")).toContain('--config web_search="live"')
+})
+
 const neon: Role = {
   effort: "high",
   harness: "antigravity",

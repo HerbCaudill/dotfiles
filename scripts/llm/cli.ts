@@ -36,6 +36,7 @@ async function run(
       sandbox: { type: "string" },
       schema: { type: "string" },
       timeout: { type: "string" },
+      web: { type: "boolean" },
     },
   })
   const { output, role } = await runLlm(
@@ -47,6 +48,7 @@ async function run(
       sandbox: (values.sandbox ?? "read-only") as Sandbox,
       schemaPath: values.schema,
       timeoutMs: values.timeout ? Number(values.timeout) : undefined,
+      web: values.web,
     },
     { execute: executeInvocation, harnesses: HARNESSES, roles: readRoles() },
   )
@@ -80,6 +82,7 @@ async function council(
             role: role.name,
             sandbox: "read-only",
             timeoutMs: values.timeout ? Number(values.timeout) : undefined,
+            web: true,
           },
           { execute: executeInvocation, harnesses: HARNESSES, roles },
         )
@@ -164,7 +167,7 @@ function describeRole(
 }
 
 const USAGE = `Usage:
-  llm run --role <name> [--image file]... [--sandbox mode] [--schema file] [--cwd dir] [--timeout ms] < prompt
+  llm run --role <name> [--image file]... [--sandbox mode] [--schema file] [--cwd dir] [--timeout ms] [--web] < prompt
   llm council [--cwd dir] [--out dir] [--timeout ms] < brief
   llm resolve --role <name>
   llm roles`

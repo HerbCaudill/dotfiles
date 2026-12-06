@@ -6,7 +6,7 @@ Do three things:
 2. Say where you think the others are wrong, and why.
 3. Give your revised answer, complete on its own.
 
-Change your view only when an argument or a fact persuades you. Agreeing for the sake of agreement is useless to the person who asked, and so is defending a position just because it was yours. You can read any files the brief points to, but don't change anything.
+Change your view only when an argument or a fact persuades you. Agreeing for the sake of agreement is useless to the person who asked, and so is defending a position just because it was yours. You can read any files the brief points to and search the web, but don't change anything.
 
 # Brief
 

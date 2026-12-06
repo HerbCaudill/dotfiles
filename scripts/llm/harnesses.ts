@@ -14,6 +14,8 @@ const codex: Harness = {
         role.model,
         "--config",
         `model_reasoning_effort="${role.effort}"`,
+        // Codex searches a cached index by default; a run that asks for the web wants fresh results.
+        ...(request.web ? ["--config", 'web_search="live"'] : []),
         "--sandbox",
         request.sandbox,
         "--skip-git-repo-check",
@@ -137,7 +139,7 @@ function getClaudeSandboxArgs(
 ): string[] {
   if (request.sandbox === "danger-full-access") return ["--dangerously-skip-permissions"]
   if (request.sandbox === "workspace-write") return ["--permission-mode", "acceptEdits"]
-  return ["--tools", "Read,Grep,Glob"]
+  return ["--tools", request.web ? "Read,Grep,Glob,WebSearch,WebFetch" : "Read,Grep,Glob"]
 }
 
 /** One line of Antigravity's stream-json output. */
