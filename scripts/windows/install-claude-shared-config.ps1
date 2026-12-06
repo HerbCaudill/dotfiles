@@ -17,7 +17,8 @@ $items = @(
   @{ Name = ".codex\AGENTS.md"; Source = Join-Path $RepoRoot "home\.claude\AGENTS.md" },
   @{ Name = ".codex\skills"; Source = Join-Path $RepoRoot "home\.claude\skills" },
   @{ Name = ".gemini\config\AGENTS.md"; Source = Join-Path $RepoRoot "home\.claude\AGENTS.md" },
-  @{ Name = ".gemini\config\skills"; Source = Join-Path $RepoRoot "home\.claude\skills" }
+  @{ Name = ".gemini\config\skills"; Source = Join-Path $RepoRoot "home\.claude\skills" },
+  @{ Name = ".t3\userdata\providers\antigravity\ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32\config\AGENTS.md"; Source = Join-Path $RepoRoot "home\.claude\AGENTS.md" }
 )
 
 function Remove-ExistingLink {

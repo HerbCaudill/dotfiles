@@ -13,6 +13,9 @@ in
     ".codex/skills".source = mkRepoSymlink "home/.claude/skills";
     ".gemini/config/AGENTS.md".source = mkRepoSymlink "home/.claude/AGENTS.md";
     ".gemini/config/skills".source = mkRepoSymlink "home/.claude/skills";
+    # T3 Code runs Antigravity in a per-provider config dir (sha256("antigravity")) and only links skills.
+    ".t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/config/AGENTS.md".source =
+      mkRepoSymlink "home/.claude/AGENTS.md";
     ".config/bd/config.yaml".source = mkRepoSymlink "home/.config/bd/config.yaml";
     ".oh-my-zsh/custom/themes/herb.zsh-theme".source =
       mkRepoSymlink "home/.oh-my-zsh/custom/themes/herb.zsh-theme";
