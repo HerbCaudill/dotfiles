@@ -117,6 +117,12 @@ When you point Herb to a file from a T3 session on the mini, link its full Windo
 
 When assigning work to another agent, use the shortest instruction that uniquely identifies it. If the authoritative task already has the requirements, give only the action and ID, such as `Complete ee-0sey.` Add context only when the agent cannot discover it or the assignment changes the task, workflow, or coordination rules.
 
+## Website privacy choices
+
+Herb authorizes agents to handle routine cookie banners and nonbinding website privacy notices without asking. Choose necessary cookies only when the site offers that option.
+
+On official Adeslas and SegurCaixa Adeslas sites, including their embedded Tuotempo scheduler, Herb authorizes agents to accept privacy checkboxes that let those services process his existing account and appointment-search data to check appointment availability. Appointment submissions, new data disclosures, marketing consent, and changes to account access require their own authorization. Ask for action-time confirmation where the tool requires it.
+
 ## Browser use \[macOS only\]
 
 When Herb asks to open a page in a browser for him, use the command line (for example, `open <url>`) and do not use browser-control tools.
