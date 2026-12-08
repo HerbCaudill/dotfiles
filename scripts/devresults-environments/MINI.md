@@ -17,7 +17,7 @@ Use `-Update` to move an existing owned controller to the current code. Update r
 ## Create and use a stack
 
 ```sh
-drenv --host mini create my-change --source 'C:\Code\DevResults\devresults' --snapshot 'C:\DevResultsEnvironments\snapshots\dev-20260916\snapshot.json' --vibe-source 'C:\Code\DevResults\viberesults'
+drenv --host mini create my-change --source 'C:\Code\DevResults\devresults' --snapshot 'C:\DevResultsEnvironments\snapshots\dev-20261208\snapshot.json' --vibe-source 'C:\Code\DevResults\viberesults'
 drenv --host mini start my-change
 drenv --host mini status my-change
 drenv --host mini url my-change

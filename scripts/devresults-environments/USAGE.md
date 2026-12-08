@@ -5,7 +5,7 @@
 For a mini stack, source and snapshot arguments are Windows paths, even when invoked from the Mac:
 
 ```sh
-drenv --host mini create my-change --source 'C:\Code\DevResults\devresults' --snapshot 'C:\DevResultsEnvironments\snapshots\dev-20260916\snapshot.json' --vibe-source 'C:\Code\DevResults\viberesults'
+drenv --host mini create my-change --source 'C:\Code\DevResults\devresults' --snapshot 'C:\DevResultsEnvironments\snapshots\dev-20261208\snapshot.json' --vibe-source 'C:\Code\DevResults\viberesults'
 drenv --host mini start my-change
 drenv --host mini url my-change
 ```

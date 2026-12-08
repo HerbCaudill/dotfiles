@@ -70,13 +70,13 @@ The default SSH shell is Windows PowerShell 5.1, so use PowerShell syntax for re
 Use `drenv --host mini` for independent agent environments on the mini. Native mini calls and Mac calls use the same authoritative Windows registry and operation locks. The mini controller runs requests through Task Scheduler, so a disconnected Mac or SSH client does not stop an operation. Use `drenv --host mini request <request UUID>` to inspect a submitted operation, or repeat the identical command to attach to its active request. On the mini, the installed command is `%USERPROFILE%\.local\bin\drenv.cmd`; native calls default to mini. Set `DRENV_HOST` only when a different persistent default is wanted.
 
 ```sh
-drenv --host mini create my-change --source 'C:\Code\DevResults\devresults' --snapshot 'C:\DevResultsEnvironments\snapshots\dev-20260916\snapshot.json' --vibe-source 'C:\Code\DevResults\viberesults'
+drenv --host mini create my-change --source 'C:\Code\DevResults\devresults' --snapshot 'C:\DevResultsEnvironments\snapshots\dev-20261208\snapshot.json' --vibe-source 'C:\Code\DevResults\viberesults'
 drenv --host mini start my-change
 drenv --host mini status my-change
 drenv --host mini url my-change
 ```
 
-The snapshot path is on the mini, including when the command runs on the Mac. Omit `--vibe-source` for legacy-only work; use `--vibe-revision <ref>` to select its initial committed revision. Edit legacy source at `C:\DevResultsEnvironments\source\<id>` and VibeResults at `C:\DevResultsEnvironments\vibe\<id>`. Each has a private Git store and editable worktree. Each VibeResults worktree has its own dependency installation and copies of `.cert` and `.env.local`. Do not use `dr` or `drsync` for these worktrees; those helpers still target the primary VM checkout.
+The snapshot path is on the mini, including when the command runs on the Mac. Use `dev-20261208` (captured December 8, 2026, with the `loura` instance) for new `dev` environments on either host. Older `dev` snapshots carry stale `PseudonymTranslations` rows from an unmerged branch, which show "Activity" terms once legacy includes the pseudonym catalog. Omit `--vibe-source` for legacy-only work; use `--vibe-revision <ref>` to select its initial committed revision. Edit legacy source at `C:\DevResultsEnvironments\source\<id>` and VibeResults at `C:\DevResultsEnvironments\vibe\<id>`. Each has a private Git store and editable worktree. Each VibeResults worktree has its own dependency installation and copies of `.cert` and `.env.local`. Do not use `dr` or `drsync` for these worktrees; those helpers still target the primary VM checkout.
 
 Commit legacy changes before `drenv --host mini sync <id>`. Sync builds and reconciles only the owned deployment and catalog and leaves the stack stopped. For legacy frontend iteration, start `drenv --host mini watch <id>` once: its limited scheduled watcher publishes successful builds without restarting IIS and survives the caller. Stop it through the environment lifecycle before backend work. VibeResults uses its normal live dev server. After committing dependency changes, explicitly run `drenv --host mini install-vibe <id>`, then start the stack; ordinary start and video preparation do not reinstall packages or move source revisions.
 
@@ -93,7 +93,7 @@ Prepare and verify the target before beginning the walkthrough, keeping its envi
 For an isolated environment, use `drenv` instead of this skill's primary-checkout `dr`/`drsync` workflow. Reuse an environment already owned by the showcase when suitable; otherwise create one at the target revision after checking the snapshot and capacity prerequisites below. Create an exact baseline environment only when the comparison requires it. Queue expensive builds and restores within the VM's capacity. If a prerequisite for required isolation is missing, report it rather than falling back to a shared runtime.
 
 ```sh
-drenv create example-change --source ~/Code/DevResults/DevResults --snapshot /absolute/path/to/coordinated-snapshot.json
+drenv create example-change --source ~/Code/DevResults/DevResults --snapshot ~/.local/state/drenv/snapshots/dev-20261208/snapshot.json
 drenv create inl-change --preset inl --source ~/Code/DevResults/DevResults --snapshot /absolute/path/to/coordinated-inl-snapshot.json
 drenv start example-change
 drenv open example-change
