@@ -41,6 +41,8 @@ Herb decided on December 9, 2026 that the daily review covers his whole list, no
 
 - **Do it.** Name the concrete next action and who takes it: look something up (do it on the spot if it's quick), put an agent on it (a standalone thread), make a call (give the task the `phone` context so the morning phone-call step finds it), run an errand (the `errands` context, or the place context), buy something, book something, or block time for it. Star it into Next steps when Herb will do it himself soon.
 - **Delete it.** Use `delete-task`; Herb's choice to delete overrides the general rule to preserve history. This includes work Herb is steadily doing and won't forget, such as a room he's finishing: the list is for things that would otherwise slip. To remove a project, delete its tasks before the project, because deleting a project moves its tasks to Tasks.
+
+Herb and Lynne keep general jobs for the Tamariu house on a shared Apple Reminders list named "Tamariu House". When Herb agrees a house job belongs there, add it with `swift ~/Code/HerbCaudill/leo/scripts/inbox/reminders.swift add "Tamariu House" "<title>"` on the Mac, check that it's on the list, then delete the task from Tasks.
 - **Snooze it** until a specific date with `hide-until`.
 - **Move it to Someday.** Only projects have a Someday status, so move a loose task into the project named "Someday", which has that status. For a task in a project, move the whole project to Someday when Herb means the project, or the task alone into "Someday" when he doesn't.
 
