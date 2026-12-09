@@ -46,6 +46,8 @@ Herb decided on December 9, 2026 that the daily review covers his whole list, no
 
 A task's age comes from its ULID ID. Tasks created on September 29 or 30, 2026 came over in the Google Tasks migration and are older than that. For any task that has sat for more than about two weeks, or that an earlier review left without progress, ask what has kept Herb from doing it. The answer usually names the real next action or blocker. Then help remove the blocker: find the number, look up the facts, draft the message, or put an agent on it.
 
+A task's title must be the next action Herb can actually take. A title that names a later step hides the real one: "Request a visit through Roca's repair form" sat for months because the first step was to video the faults at the house, and only the notes said so. When the next action differs from the title, retitle the task to it, give it the context where it can be done, and move the later steps into the notes.
+
 After each decision, add a dated line to the end of the task's notes, such as `Reviewed 2026-12-09: blocked on finding an electrician; agent researching options.` Read earlier lines before presenting a task and start from where the last review left off. When the last review set a next action that is still under way, a one-line check that it's on track replaces the full interview.
 
 ## Apply the decision
