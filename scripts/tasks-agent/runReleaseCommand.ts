@@ -20,7 +20,8 @@ export async function runReleaseCommand(
         : args,
       {
         cwd,
-        timeout: 600_000,
+        // A frozen install on the mini took 23 minutes under Windows Update and Defender load.
+        timeout: 45 * 60_000,
         maxBuffer: 4 * 1024 * 1024,
         env: { ...process.env, CI: "true" },
         windowsHide: true,
