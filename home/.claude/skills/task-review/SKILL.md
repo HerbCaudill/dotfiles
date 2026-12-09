@@ -23,7 +23,7 @@ Follow every continuation page. A changing result set can invalidate the travers
 
 Load each view or project again when entering it. Refresh the current item before applying a decision, and retain the values used for guarded writes. Track reviewed task IDs so moving a task does not trigger the same interview again. Revisit it only for a distinct decision requested by Herb. Missing, deleted, unavailable and ambiguous targets require resolution; absence is not completion.
 
-In the morning session, the briefing has already been presented. Continue in that pinned session, refresh Tasks Inbox and ask the first useful question without asking whether to begin or reprinting the briefing. Do not create another review session. If the requested unfinished scope is empty, say so plainly.
+In the morning session, the briefing has already been presented. Continue in that pinned session, refresh the requested views and ask the first useful question without asking whether to begin or reprinting the briefing. Do not create another review session. If the requested unfinished scope is empty, say so plainly.
 
 ## Review one item
 
@@ -34,6 +34,19 @@ Present the task title and only the context needed for the next decision. Establ
 Before asking factual questions, inspect relevant existing context in Obsidian, messages, documents, calendars and linked sources. Read referenced Codex tasks before relying on their results. Use the narrowest applicable skill. An unknown preference need not block independent research.
 
 Historical capture and research journals retain original text and timestamps. Pending legacy records resolve their Google targets through exact import provenance before use, retaining the original journal. Completed historical receipts remain unchanged; do not treat old Google IDs as current board IDs. Interpret relative dates against the original capture timestamp. Read completed research before reusing an initial capture question; later research or Herb's wording may have resolved it. Missing mappings and uncertain old `.done` receipts remain review items. Never infer successful research from a missing task or rewrite a receipt to trigger another run. Pending research need not stop review of other tasks.
+
+## Review beyond the Inbox
+
+Herb decided on December 9, 2026 that the daily review covers his whole list, not just the Inbox, because tasks were languishing. Every task leaves the review with one of four outcomes:
+
+- **Do it.** Name the concrete next action and who takes it: look something up (do it on the spot if it's quick), put an agent on it (a standalone thread), make a call (give the task the `phone` context so the morning phone-call step finds it), run an errand (the `errands` context, or the place context), buy something, book something, or block time for it. Star it into Next steps when Herb will do it himself soon.
+- **Delete it.** Use `delete-task`; Herb's choice to delete overrides the general rule to preserve history.
+- **Snooze it** until a specific date with `hide-until`.
+- **Move it to Someday.**
+
+A task's age comes from its ULID ID. Tasks created on September 29 or 30, 2026 came over in the Google Tasks migration and are older than that. For any task that has sat for more than about two weeks, or that an earlier review left without progress, ask what has kept Herb from doing it. The answer usually names the real next action or blocker. Then help remove the blocker: find the number, look up the facts, draft the message, or put an agent on it.
+
+After each decision, add a dated line to the end of the task's notes, such as `Reviewed 2026-12-09: blocked on finding an electrician; agent researching options.` Read earlier lines before presenting a task and start from where the last review left off. When the last review set a next action that is still under way, a one-line check that it's on track replaces the full interview.
 
 ## Apply the decision
 
