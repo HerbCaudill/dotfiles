@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { expect, test } from "vitest"
 import { HARNESSES } from "../harnesses.ts"
 import type { Role, RunRequest } from "../types.ts"
@@ -27,6 +30,23 @@ test("Claude gets read access to the images and their paths in the prompt", () =
   const invocation = HARNESSES.claude!.getInvocation(request, role)
   expect(invocation.args.join(" ")).toContain("--add-dir /captures/a --add-dir /captures/b")
   expect(invocation.input).toMatch(/^Describe the frames\.\n\n.*\n- \/captures\/a\/frame-01\.png/s)
+})
+
+test("Claude gets the schema without its $schema draft declaration, which it can't resolve", () => {
+  const role: Role = {
+    effort: "high",
+    harness: "claude",
+    model: "claude-opus-5-5",
+    name: "writer",
+  }
+  const schemaPath = join(mkdtempSync(join(tmpdir(), "llm-test-")), "result.schema.json")
+  const schema = { properties: { ok: { type: "boolean" } }, required: ["ok"], type: "object" }
+  writeFileSync(
+    schemaPath,
+    JSON.stringify({ $schema: "https://json-schema.org/draft/2020-12/schema", ...schema }),
+  )
+  const { args } = HARNESSES.claude!.getInvocation({ ...request, schemaPath }, role)
+  expect(JSON.parse(args[args.indexOf("--json-schema") + 1]!)).toEqual(schema)
 })
 
 test("Claude can search and fetch from the web in a read-only run that asks for it", () => {

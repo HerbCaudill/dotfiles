@@ -52,7 +52,7 @@ const claude: Harness = {
         "--strict-mcp-config",
         ...getClaudeSandboxArgs(request),
         ...[...new Set(images.map(path => dirname(path)))].flatMap(dir => ["--add-dir", dir]),
-        ...(request.schemaPath ? ["--json-schema", readFileSync(request.schemaPath, "utf8")] : []),
+        ...(request.schemaPath ? ["--json-schema", readClaudeSchema(request.schemaPath)] : []),
       ],
       command: process.env.LLM_CLAUDE_COMMAND ?? "claude",
       // `claude -p` has no image flag, so the model reads each image with its Read tool.
@@ -68,6 +68,16 @@ const claude: Harness = {
     return structuredOutput === undefined ? text : JSON.stringify(structuredOutput)
   },
   title: "Claude Code",
+}
+
+/**
+ * Read a JSON schema for `claude --json-schema`. Claude Code's validator rejects a `$schema`
+ * declaration it can't resolve, such as draft 2020-12, and the key only names the dialect, so
+ * it is dropped.
+ */
+const readClaudeSchema = (schemaPath: string) => {
+  const { $schema: _dialect, ...schema } = JSON.parse(readFileSync(schemaPath, "utf8"))
+  return JSON.stringify(schema)
 }
 
 /**
