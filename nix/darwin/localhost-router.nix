@@ -38,7 +38,13 @@ in
   '';
   launchd.daemons."localhost-router".serviceConfig = {
     Label = "com.herbcaudill.localhost-router";
-    ProgramArguments = [ "${daemon}" ];
+    # At boot launchd can load this before the Nix store volume is mounted. Exec'ing a missing
+    # store path fails with EX_CONFIG, which launchd never retries, so wait for the store first.
+    ProgramArguments = [
+      "/bin/sh"
+      "-c"
+      "/bin/wait4path /nix/store && exec ${daemon}"
+    ];
     RunAtLoad = true;
     KeepAlive = true;
     ThrottleInterval = 10;
