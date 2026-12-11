@@ -222,7 +222,9 @@ function main() {
   }
 
   packageJson.scripts = {
-    dev: "vite --open",
+    dev: "localhost-dev pnpm dev:app",
+    "dev:app": "vite",
+    "dev:url": "localhost-dev url",
     build: "tsc -b && vite build",
     preview: "vite preview",
     test: "vitest",

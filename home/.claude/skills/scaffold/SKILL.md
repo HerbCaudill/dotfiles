@@ -105,9 +105,13 @@ The script:
 
 ## Scripts
 
+`pnpm dev` runs through the shared `localhost-dev` proxy (see `docs/localhost-router.md` in dotfiles), so each app gets its own browser origin. Apps that share `localhost:5179` would otherwise share service workers, caches and storage, and one app's cached page can show up in another.
+
 | Script           | Description                                  |
 | ---------------- | -------------------------------------------- |
-| `dev`            | Start dev server and open browser            |
+| `dev`            | Serve the app at `https://<repo>.localhost`  |
+| `dev:app`        | Plain Vite server on port 5179, no proxy     |
+| `dev:url`        | Print the app's HTTPS address                |
 | `build`          | Type-check and build for production          |
 | `test`           | Run Vitest in watch mode                     |
 | `test:pw`        | Run Playwright tests                         |

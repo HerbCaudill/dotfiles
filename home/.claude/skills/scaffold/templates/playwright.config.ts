@@ -27,7 +27,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm dev --host 127.0.0.1 --port 5179 --strictPort",
+    command: "pnpm dev:app --host 127.0.0.1 --port 5179 --strictPort",
     url: "http://localhost:5179",
     reuseExistingServer: false,
   },
