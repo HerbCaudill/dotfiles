@@ -16,7 +16,7 @@ _proto_activate() {
     fi
   done
   path=($kept)
-  if [[ -n $_PROTO_ACTIVATED_ENV ]]; then
+  if [[ -n ${_PROTO_ACTIVATED_ENV:-} ]]; then
     unset ${(s:,:)_PROTO_ACTIVATED_ENV} _PROTO_ACTIVATED_ENV _PROTO_ACTIVATED_PATH
   fi
   eval "$(proto activate zsh --config-mode upwards --no-bin --no-shim --export 2>/dev/null)"
