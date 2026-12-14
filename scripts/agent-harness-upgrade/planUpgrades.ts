@@ -10,6 +10,8 @@ export type UpgradeStep = {
    * `codex.exe` all day.
    */
   lockedBy: string[]
+  /** Exit codes besides 0 that mean the tool is current. */
+  upToDateCodes?: number[]
 }
 
 export const UPGRADE_STEPS: UpgradeStep[] = [
@@ -30,6 +32,8 @@ export const UPGRADE_STEPS: UpgradeStep[] = [
       "--disable-interactivity",
     ],
     lockedBy: ["\\GasTownHall.Beads"],
+    // APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE: winget found no newer version.
+    upToDateCodes: [0x8a15002b],
   },
   {
     name: "codex",
@@ -62,4 +66,13 @@ export function planUpgrades(
     else run.push(step)
   }
   return { run, skipped }
+}
+
+/** Whether an upgrade step's exit code means the tool is now current. */
+export function upgradeSucceeded(
+  step: UpgradeStep,
+  /** The step's exit code, or null when it didn't exit normally. */
+  status: number | null,
+): boolean {
+  return status === 0 || (status !== null && (step.upToDateCodes ?? []).includes(status))
 }

@@ -6,7 +6,7 @@ won't replace a running executable. scripts/windows/register-agent-harness-upgra
 import { spawnSync } from "node:child_process"
 
 import { isMainModule } from "../isMainModule.ts"
-import { planUpgrades } from "./planUpgrades.ts"
+import { planUpgrades, upgradeSucceeded } from "./planUpgrades.ts"
 
 function log(message: string): void {
   console.log(`[${new Date().toISOString()}] ${message}`)
@@ -31,7 +31,7 @@ function main(): number {
     log(`starting ${step.name}`)
     // npm and winget are .cmd shims or app aliases on Windows, which only a shell resolves.
     const result = spawnSync(step.command, step.args, { stdio: "inherit", shell: true })
-    if (result.status === 0) log(`finished ${step.name}`)
+    if (upgradeSucceeded(step, result.status)) log(`finished ${step.name}`)
     else {
       failures++
       log(`failed ${step.name} (exit ${result.status ?? result.error?.message})`)
