@@ -12,10 +12,14 @@ function log(message: string): void {
   console.log(`[${new Date().toISOString()}] ${message}`)
 }
 
-/** Image names of the running processes, from `tasklist`. */
+/** Executable paths of the running processes. */
 function runningProcesses(): string[] {
-  const { stdout } = spawnSync("tasklist", ["/fo", "csv", "/nh"], { encoding: "utf8" })
-  return stdout.split(/\r?\n/).flatMap(line => line.match(/^"([^"]+)"/)?.[1] ?? [])
+  const { stdout } = spawnSync(
+    "powershell.exe",
+    ["-NoProfile", "-Command", "(Get-CimInstance Win32_Process).ExecutablePath"],
+    { encoding: "utf8" },
+  )
+  return stdout.split(/\r?\n/).filter(Boolean)
 }
 
 function main(): number {

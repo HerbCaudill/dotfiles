@@ -2,16 +2,21 @@ import { describe, expect, it } from "vitest"
 
 import { planUpgrades } from "../planUpgrades.ts"
 
-describe("planUpgrades", () => {
-  it("skips a tool while a process that locks its files is running", () => {
-    const plan = planUpgrades(["explorer.exe", "Codex.exe", "node.exe"])
+const npmCodex =
+  "C:\\Users\\herb\\AppData\\Local\\mise\\installs\\node\\24.22.1\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex\\codex.exe"
+const desktopCodex =
+  "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe"
 
-    expect(plan.skipped).toEqual([{ name: "codex", reason: "Codex.exe is running" }])
+describe("planUpgrades", () => {
+  it("skips a tool while one of its own executables is running", () => {
+    const plan = planUpgrades(["C:\\Windows\\explorer.exe", npmCodex])
+
+    expect(plan.skipped).toEqual([{ name: "codex", reason: `${npmCodex} is running` }])
     expect(plan.run.map(step => step.name)).toEqual(["beads", "pi", "claude"])
   })
 
-  it("upgrades every tool when nothing holds them open", () => {
-    const plan = planUpgrades(["explorer.exe"])
+  it("ignores a same-named executable from another install, such as the Codex desktop app", () => {
+    const plan = planUpgrades(["C:\\Windows\\explorer.exe", desktopCodex])
 
     expect(plan.skipped).toEqual([])
     expect(plan.run.map(step => step.name)).toEqual(["beads", "codex", "pi", "claude"])
