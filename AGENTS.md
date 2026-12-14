@@ -114,6 +114,8 @@ The dotfiles repo manages automated harness updates with:
 - `update-agent-harnesses`, a Zsh script that updates pnpm, Codex, Pi, Claude Code, and bd directly
 - a nix-darwin `launchd` agent in `nix/darwin/default.nix` that runs it at 9:20, 15:20, and 21:20 and logs to `/tmp/update-agent-harnesses.log`
 
+The mini's counterpart is `scripts/agent-harness-upgrade/upgradeAgentHarnesses.ts`, scheduled by `scripts/windows/register-agent-harness-upgrade-task.ps1`. It upgrades beads, Codex, Pi and Claude Code every four hours and at sign-in, and skips a tool while its executable is running, because Windows won't replace a running executable.
+
 ## Morning workflow automation
 
 Personal task work uses the shared `tasks` skill and managed CLI. The `task-review` skill defaults to Inbox. The peer starts at login and restarts after exit. See [Tasks agent](docs/tasks-agent.md).
