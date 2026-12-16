@@ -4,8 +4,8 @@ param(
 )
 
 # Registers the agent-harness-upgrade task, which runs scripts/agent-harness-upgrade/upgradeAgentHarnesses.ts every
-# $IntervalHours and at sign-in to keep beads, Codex, Pi and Claude Code current. It replaces the old beads-upgrade
-# task. winget needs an interactive user session, so the task runs as the signed-in user rather than S4U.
+# $IntervalHours and at sign-in to keep Codex, Pi and Claude Code current. It replaces the old beads-upgrade
+# task and runs as the signed-in user.
 # Logs go to ~/.local/state/agent-harness-upgrade/upgrade.log.
 
 $ErrorActionPreference = "Stop"

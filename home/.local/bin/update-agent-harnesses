@@ -65,6 +65,5 @@ run_step removelegacypi /bin/zsh -lc 'pnpm remove -g @mariozechner/pi-coding-age
 run_step updatepi /bin/zsh -lc 'pnpm add -g @earendil-works/pi-coding-agent@latest'
 run_step updatetslsp /bin/zsh -lc 'npm install -g --prefix "$HOME/.local/share/tslsp" @0xdeafcafe/tslsp-mcp@latest'
 run_step updateclaude /bin/zsh -lc 'claude install latest --force'
-run_step updatebd /bin/zsh -lc 'curl -fsSL https://raw.githubusercontent.com/steveyegge/beads/main/scripts/install.sh | bash'
 
 echo "[$(timestamp)] agent harness updates complete"

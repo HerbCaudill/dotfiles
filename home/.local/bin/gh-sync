@@ -14,19 +14,25 @@ ACTIVE_DAYS=30
 
 log() { echo "$LOG_PREFIX $*"; }
 
-# launchd's PATH omits ~/.local/bin, where update-agent-harnesses installs bd on macOS
+# launchd's PATH omits ~/.local/bin, where bd is installed on macOS
 BD=$(command -v bd || echo "$HOME/.local/bin/bd")
 
 # Sync a repo's beads database with its Dolt remote. Beads data travels on its own Dolt ref, so this
-# runs regardless of the Git working tree or branch. Repos whose database is absent on this machine,
-# or has no Dolt remote, are skipped.
+# runs regardless of the Git working tree or branch. A missing remote is normal. A failed lookup
+# needs attention, particularly when a Beads upgrade has made the database unreadable.
 sync_beads() {
   local dir="$1" repo="$2"
 
-  [[ -d "$dir/.beads" && -x "$BD" ]] || return
-  if [[ -z "$("$BD" -C "$dir" dolt remote list 2>/dev/null)" ]]; then
+  [[ -d "$dir/.beads" ]] || return
+  local remotes
+  if ! remotes=$(BD_NO_REMOTE_ADOPT=1 timeout 300 "$BD" -C "$dir" dolt remote list --json 2>&1); then
+    log "Beads remote lookup failed for $repo: $remotes"
     return
   fi
+  # Warnings on stderr may precede the JSON array, even when it is empty.
+  case "$remotes" in
+    *'[]'|*'null'|'') return ;;
+  esac
 
   log "Syncing beads for $repo..."
   timeout 300 "$BD" -C "$dir" sync --no-adopt --quiet </dev/null 2>&1 | sed "s/^/$LOG_PREFIX   /" ||

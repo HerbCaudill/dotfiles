@@ -62,7 +62,7 @@ These are installed into `~/.local/bin` by Home Manager rather than a custom sym
 | `drsync`                 | Save the current macOS DevResults clone to a WIP branch, sync the Windows VM checkout, and run a Windows-side command                                                | Node.js  |
 | `github-pr-task-sync`    | Poll GitHub notifications and capture assigned/review-requested PRs in Tasks                                                                                         | Node.js  |
 | `gws-delegated`          | Run GWS commands with a short-lived domain-wide delegated token for Herb                                                                                             | Node.js  |
-| `update-agent-harnesses` | Update Claude Code, Pi, Codex, pnpm, and bd                                                                                                                          | Zsh      |
+| `update-agent-harnesses` | Update Claude Code, Pi, Codex, and pnpm                                                                                                                             | Zsh      |
 | `beads`                  | Wrapper for `bd`                                                                                                                                                     | Shell    |
 | `gh-sync`                | Sync `~/Code/HerbCaudill` with all HerbCaudill repos, and `~/Code/DevResults` with DevResults repos pushed in the last 30 days, including each repo's beads database | Bash     |
 | `gh-upload`              | Upload images and videos through a repo's web editor in the signed-in browser (via `browse`) and print GitHub's attachment tags or URLs, without posting anything    | Node.js  |
@@ -111,10 +111,12 @@ The installed `github-pr-task-sync` wrapper uses `scripts/tasks-workflows/pr/` t
 
 The dotfiles repo manages automated harness updates with:
 
-- `update-agent-harnesses`, a Zsh script that updates pnpm, Codex, Pi, Claude Code, and bd directly
+- `update-agent-harnesses`, a Zsh script that updates pnpm, Codex, Pi, and Claude Code directly
 - a nix-darwin `launchd` agent in `nix/darwin/default.nix` that runs it at 9:20, 15:20, and 21:20 and logs to `/tmp/update-agent-harnesses.log`
 
-The mini's counterpart is `scripts/agent-harness-upgrade/upgradeAgentHarnesses.ts`, scheduled by `scripts/windows/register-agent-harness-upgrade-task.ps1`. It upgrades beads, Codex, Pi and Claude Code every four hours and at sign-in, and skips a tool while its executable is running, because Windows won't replace a running executable.
+Upgrade Beads manually on both machines together. Back up the databases first and check the release notes for schema changes. Migrate each shared database on one machine only and pull the result on the other.
+
+The mini's counterpart is `scripts/agent-harness-upgrade/upgradeAgentHarnesses.ts`, scheduled by `scripts/windows/register-agent-harness-upgrade-task.ps1`. It upgrades Codex, Pi and Claude Code every four hours and at sign-in, and skips a tool while its executable is running, because Windows won't replace a running executable.
 
 ## Morning workflow automation
 
