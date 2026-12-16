@@ -62,7 +62,7 @@ When you start a thread, subagent, or delegated task, choose its settings by rol
 | `council-codex`  | Codex       | `gpt-6.3-astra`    | xhigh  | Council member (`llm council`)                                                         |
 | `council-gemini` | Antigravity | `gemini-4-neon`    | xhigh  | Council member (`llm council`)                                                         |
 
-The bulk roles are starting points, not proven picks. Before committing a high-volume job to one, benchmark it against the next role up on a sample of the real task. The `writer` role is a trial, started on 2026-11-26, of whether Gemini 4 Neon writes more naturally than the other frontier models. It is paused on Opus 5.5 until Herb's Neon weekly quota resets on 2026-12-13; then switch it back to Antigravity `gemini-4-neon` at high effort. Herb curates this table by hand; propose changes rather than editing it. This table is the single source of truth for model choice: the `llm` CLI in dotfiles reads it, so keep its columns and the exact model IDs.
+The bulk roles are starting points, not proven picks. Before committing a high-volume job to one, benchmark it against the next role up on a sample of the real task. Herb curates this table by hand; propose changes rather than editing it. This table is the single source of truth for model choice: the `llm` CLI in dotfiles reads it, so keep its columns and the exact model IDs.
 
 ## Workflow
 
