@@ -2,7 +2,7 @@
 
 The Tasks agent is enabled and enrolled in space `B7CSO2L6KYNN4HZBSBNHP3LC3SA7PYNJO`. UI-to-CLI and CLI-to-UI changes were verified on September 30, including a headless CLI change after a service restart. The shared [Tasks skill](../home/.claude/skills/tasks/SKILL.md) is active. Nix enables login startup and restart after exit.
 
-PR capture, hourly inbox processing and the 07:00 morning briefing now target Tasks. Briefings verifies the peer binding, requires converged reads, and persists capture/description intentions before writes. Pending legacy journals resolve exact source provenance and preserve the original record; completed research receipts remain historical and are not replayed. The September 30 cutover found 19 historical captures, no pending research and no pending inbox captures. Live capture, description readback and duplicate detection passed; the test task was deleted. The Tickler mover is retired because Snoozed resurfaces by date without writes.
+PR capture, hourly inbox processing and the 06:00 morning briefing now target Tasks. Briefings verifies the peer binding, requires converged reads, and persists capture/description intentions before writes. Pending legacy journals resolve exact source provenance and preserve the original record; completed research receipts remain historical and are not replayed. The September 30 cutover found 19 historical captures, no pending research and no pending inbox captures. Live capture, description readback and duplicate detection passed; the test task was deleted. The Tickler mover is retired because Snoozed resurfaces by date without writes.
 
 ## Release preparation
 
