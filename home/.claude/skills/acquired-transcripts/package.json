@@ -1,0 +1,11 @@
+{
+  "name": "acquired-transcripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scripts/tests/acquired-transcripts.node-test.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
