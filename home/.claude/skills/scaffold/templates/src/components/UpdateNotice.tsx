@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react"
 import { registerSW } from "virtual:pwa-register"
 import { IconRefresh } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
+import { updateHolds } from "./updateHolds"
 import { updateTiming } from "./updateTiming"
 
 /**
  * Install app updates at moments nobody can notice: while the page is hidden, or as it starts or
- * returns after a long absence and before any input. Each window reloads only when its own drafts and
- * pending saves allow it. An update that finds no such moment for a long time gets a quiet button.
+ * returns after a long absence and before any input. Each window reloads only when its own drafts,
+ * pending saves and update holds allow it. An update that finds no such moment for a long time gets a quiet button.
  */
 export function UpdateNotice(
   /** No external configuration. */
@@ -20,9 +21,9 @@ export function UpdateNotice(
     activated: false,
     requested: false,
     manual: false,
-    lastCheck: Date.now(),
-    // A cold start, such as iOS relaunching an evicted app, is as unnoticeable as a return.
-    freshUntil: Date.now() + updateTiming.returnGrace,
+    watched: new Set(),
+    lastCheck: 0,
+    freshUntil: 0,
   })
   const events = useRef<UpdateEvents>(undefined)
 
@@ -30,18 +31,59 @@ export function UpdateNotice(
     const current = state.current
     // Strict Mode repeats effects; registration and its callbacks must stay singular.
     if (current.activate) return
+    current.lastCheck = Date.now()
+    // A cold start, such as iOS relaunching an evicted app, is as unnoticeable as a return, unless
+    // someone already touched the page before it mounted.
+    if (!navigator.userActivation?.hasBeenActive)
+      current.freshUntil = Date.now() + updateTiming.returnGrace
+
+    /** A new worker is waiting to take over. */
+    const found = () => {
+      if (current.pendingSince !== undefined) return
+      current.pendingSince = Date.now()
+      events.current?.ready()
+    }
+
+    /** The new worker took over, whichever window activated it. */
+    const activated = () => {
+      if (current.activated) return
+      current.activated = true
+      current.pendingSince ??= Date.now()
+      events.current?.activated()
+    }
+
+    /** Follow a new worker through its lifecycle. */
+    const watch = (
+      /** A worker that replaces the active one. */
+      worker: ServiceWorker | null,
+    ) => {
+      if (!worker || current.watched.has(worker)) return
+      current.watched.add(worker)
+      const changed = () => {
+        if (worker.state === "installed") found()
+        if (worker.state === "activated") activated()
+        if (worker.state === "activated" || worker.state === "redundant")
+          worker.removeEventListener("statechange", changed)
+      }
+      worker.addEventListener("statechange", changed)
+      changed()
+    }
+
+    // Workbox reports a waiting worker only after a short delay, and activation only to windows it
+    // already told and that had a controller. A window opened before any worker controlled it, or one
+    // whose update another window activated quickly, would never hear. The registration always tells.
     current.activate = registerSW({
       onRegisteredSW: (_url, registration) => {
         current.registration = registration
-      },
-      onNeedRefresh: () => {
-        current.pendingSince ??= Date.now()
-        events.current?.ready()
-      },
-      onNeedReload: () => {
-        current.activated = true
-        current.pendingSince ??= Date.now()
-        events.current?.activated()
+        if (!registration) return
+        const watchUpdates = () => {
+          // A first visit's worker is not an update.
+          if (!registration.active) return
+          watch(registration.waiting)
+          watch(registration.installing)
+        }
+        watchUpdates()
+        registration.addEventListener("updatefound", watchUpdates)
       },
     })
   }, [])
@@ -62,8 +104,8 @@ export function UpdateNotice(
     /** Apply a waiting update now if this is a quiet moment and nothing unsaved would be lost. */
     const installQuietly = () => {
       if (current.pendingSince === undefined || current.manual || !unnoticed()) return true
-      if (!leaveAllowed()) return false
-      void install().catch(() => {
+      if (blocker()) return false
+      void install(current).catch(() => {
         // The next quiet moment tries again; a long wait still reaches the button.
         current.requested = false
       })
@@ -121,9 +163,12 @@ export function UpdateNotice(
         if (current.manual) {
           current.manual = false
           setUpdating(false)
-          if (leaveAllowed()) location.reload()
-          else setError(saveFirst)
-        } else if ((current.requested || unnoticed()) && leaveAllowed()) location.reload()
+          const blocked = blocker()
+          if (blocked) setError(blocked)
+          else location.reload()
+        } else if (current.requested && !blocker()) location.reload()
+        // Saving may still be finishing, here or in the window that activated the worker.
+        else installWhileHidden()
         current.requested = false
       },
     }
@@ -140,30 +185,20 @@ export function UpdateNotice(
     }
   }, [])
 
-  /** Activate the downloaded worker, or reload if another window already did. */
-  const install = async () => {
-    const current = state.current
-    if (current.activated) {
-      location.reload()
-      return
-    }
-    current.requested = true
-    await current.activate?.()
-  }
-
   /** Install on request from the fallback button, explaining when unsaved work blocks it. */
   const installNow = async () => {
     const current = state.current
     if (current.manual) return
     setError(undefined)
-    if (!leaveAllowed()) {
-      setError(saveFirst)
+    const blocked = blocker()
+    if (blocked) {
+      setError(blocked)
       return
     }
     current.manual = !current.activated
     setUpdating(current.manual)
     try {
-      await install()
+      await install(current)
     } catch {
       current.manual = false
       current.requested = false
@@ -193,11 +228,26 @@ export function UpdateNotice(
   ) : null
 }
 
-/** Honor the same draft and local-save guards used when leaving the app. */
-function leaveAllowed() {
+/** Activate the downloaded worker, or reload if another window already did. */
+async function install(
+  /** This window's update state. */
+  current: UpdateState,
+) {
+  if (current.activated) {
+    location.reload()
+    return
+  }
+  current.requested = true
+  await current.activate?.()
+}
+
+/** What a reload now would lose, from update holds or the draft and save guards used when leaving. */
+function blocker() {
+  const [hold] = updateHolds
+  if (hold) return hold.message
   const leaving = new Event("beforeunload", { cancelable: true })
   window.dispatchEvent(leaving)
-  return !leaving.defaultPrevented
+  return leaving.defaultPrevented ? saveFirst : undefined
 }
 
 const hiddenRetries = 30
@@ -210,6 +260,8 @@ type UpdateState = {
   activate?: (reloadPage?: boolean) => Promise<void>
   /** The registration whose worker script is checked for changes. */
   registration?: ServiceWorkerRegistration
+  /** New workers whose progress this window follows. */
+  watched: Set<ServiceWorker>
   /** When this window first learned of the update. */
   pendingSince?: number
   /** Whether the new worker already controls this window, so only a reload remains. */

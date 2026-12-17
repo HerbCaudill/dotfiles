@@ -52,7 +52,7 @@ The script:
 - Creates App.tsx with a solid, full-width sticky header and independently scrolling "Hello" content
 - Uses the supplied app-specific SVG as the favicon and generates Apple touch, 192px, 512px, and maskable PNG icons
 - Adds `pnpm icons:generate` so later icon changes update every size together
-- Configures prompt-based PWA updates and mounts the Tasks-style silent updater, which installs updates while the app is hidden or just started, honors save guards and per-window reload consent, and falls back to a lower-left "Update now" notice
+- Configures prompt-based PWA updates and mounts the Tasks-style silent updater, which installs updates while the app is hidden or just started, honors save guards, update holds (`useHoldUpdates`) and per-window reload consent, and falls back to a lower-left "Update now" notice
 - Locks the document and prevents input-focus zoom and page pinch zoom, including Safari gestures
 - Uses the default iOS status bar and avoids extra blur-workaround padding
 - Adds `.oxfmtrc.json` with project settings
@@ -63,7 +63,7 @@ The script:
 - Installs Playwright Chromium and WebKit browsers, with desktop, Android, and iPhone profiles
 - Formats everything with Oxfmt
 - Runs tests and the production build before the initial commit and GitHub push
-- Verifies real service-worker updates with two windows on an isolated production preview origin
+- Verifies real service-worker updates on an isolated production preview origin, on a port unique to each checkout: two windows, an update another window activates at once, a first visit, and the fallback button
 - Initializes beads with the minimal agents profile, then replaces the instruction boilerplate it writes with a short `AGENTS.md` that points to `bd prime` and removes the `CLAUDE.md` it creates
 - Opens the project in VS Code
 
@@ -74,6 +74,7 @@ The script:
 ├── src/
 │   ├── components/
 │   │   ├── UpdateNotice.tsx # Silent PWA update flow
+│   │   ├── useHoldUpdates.ts # Hold updates for work a reload would lose
 │   │   ├── tests/         # Update behavior tests
 │   │   └── ui/          # shadcn components
 │   ├── lib/

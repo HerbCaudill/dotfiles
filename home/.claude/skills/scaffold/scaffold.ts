@@ -178,10 +178,8 @@ function main() {
     "src/components/UpdateNotice.tsx",
     join(projectPath, "src/components/UpdateNotice.tsx"),
   )
-  copyTemplate(
-    "src/components/updateTiming.ts",
-    join(projectPath, "src/components/updateTiming.ts"),
-  )
+  for (const file of ["updateTiming.ts", "updateHolds.ts", "useHoldUpdates.ts"])
+    copyTemplate(`src/components/${file}`, join(projectPath, "src/components", file))
   copyTemplate(
     "src/components/tests/UpdateNotice.test.tsx",
     join(projectPath, "src/components/tests/UpdateNotice.test.tsx"),
@@ -193,7 +191,7 @@ function main() {
   copyTemplate("src/vitest-setup.ts", join(projectPath, "src/vitest-setup.ts"))
   copyTemplate("src/App.test.tsx", join(projectPath, "src/App.test.tsx"))
   copyTemplate("e2e/app.spec.ts", join(projectPath, "e2e/app.spec.ts"))
-  copyTemplate("e2e/pwa/update.spec.ts", join(projectPath, "e2e/pwa/update.spec.ts"))
+  copyTemplate("e2e/pwa/update.spec.ts", join(projectPath, "e2e/pwa/update.spec.ts"), vars)
 
   // Clean up Vite boilerplate
   const filesToRemove = [

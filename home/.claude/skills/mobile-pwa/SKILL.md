@@ -20,14 +20,40 @@ Apps update themselves at moments nobody can notice. Nobody should have to press
 - Check for a new worker with `registration.update()` when the app returns to the foreground and every 10 minutes while it is visible. Otherwise the browser checks only when a page loads, and an installed iPhone app may go days without one.
 - Install a waiting update and reload when the page becomes hidden (`visibilitychange` or `pagehide`). Keep retrying every second for about 30 seconds while hidden, because drafts often finish saving just after the page hides.
 - Also install it when the app starts, or returns after 10 minutes away, if nobody has touched it yet: no pointer, key, touch or wheel input, for up to 10 seconds. iPhone often freezes an installed app in the background instead of running its hidden handlers, and may evict it entirely. This start-or-return path is what catches the update there.
-- Never reload over unsaved work. Honor the app's draft and pending-save guards before activating the worker and again before reloading. Each window reloads only at its own quiet moment. Another window activating the worker must leave this window's work intact.
+- Never reload over unsaved work. Honor the app's draft and pending-save guards before activating the worker and again before reloading. Each window reloads only at its own quiet moment. Another window activating the worker must leave this window's work intact, and that window must still reload at its next quiet moment.
+- Follow the registration's new workers directly (`updatefound` and each worker's `statechange`). Do not rely only on vite-plugin-pwa's `onNeedRefresh` and `onNeedReload`. Workbox reports a waiting worker only after a 200 ms timer, and reports activation only to windows it already told and that had a controller. Without the direct listeners, two kinds of window never hear of an update and keep running old code. One is a window whose update another window activated within those 200 ms. The other is a first visit that no worker controls yet. Ignore the worker a first visit installs, since it is not an update.
 - Keep a quiet fallback. When an update has waited an hour without a quiet moment, typically because of unsaved work or a desktop window that is never hidden, show a compact lower-left notice: “An update is ready.” and an “Update now” button. Keep it inside the viewport and above the bottom safe area on phones. Disable repeated clicks while updating, explain when unsaved work blocks the update, and offer a retry on failure.
 
-Mount the component once at the app root so onboarding, login, and error screens receive updates too. For Vite, use `registerType: "prompt"` and the [UpdateNotice template](../scaffold/templates/src/components/UpdateNotice.tsx) with its [timing constants](../scaffold/templates/src/components/updateTiming.ts). Do not use `autoUpdate`: it reloads every window as soon as a worker activates, whatever the user is doing. Use `vite-plugin-pwa` 1.3.0 or newer because `onNeedReload` gives each window control of its own reload. Install `workbox-window` directly as an app dependency. Import `virtual:pwa-register` in one place; do not add a second automatic registration. Include `vite-plugin-pwa/client` types.
+Mount the component once at the app root so onboarding, login, and error screens receive updates too. For Vite, use `registerType: "prompt"` and the [UpdateNotice template](../scaffold/templates/src/components/UpdateNotice.tsx) with its [timing constants](../scaffold/templates/src/components/updateTiming.ts). Do not use `autoUpdate`: it reloads every window as soon as a worker activates, whatever the user is doing. Use `vite-plugin-pwa` 1.3.0 or newer; the template takes the registration from `onRegisteredSW` and activates through the function `registerSW` returns. Install `workbox-window` directly as an app dependency. Import `virtual:pwa-register` in one place; do not add a second automatic registration. Include `vite-plugin-pwa/client` types.
 
-The template checks for unsaved work by dispatching a cancelable `beforeunload` event. Apps with other save guards must connect those guards explicitly. A new app has no drafts yet, but adding editors or persistence must include this integration.
+The template checks for unsaved work in two ways:
 
-Verify with mocked callback tests and fake timers: periodic and on-return checks, install on hide, the guard blocking a hidden install and the retry that follows, install on start and on return after a long absence, no install after input, another window activating an update, the fallback button after an hour, new unsaved work during activation, and failure/retry. Also exercise two builds with a real service worker on an isolated production preview origin. Simulate hiding by overriding `document.visibilityState` and dispatching `visibilitychange`, and use Playwright's clock for the fallback. Chrome worker updates bypass Playwright request interception, so serve a changed worker response from a real server. See Tasks' [integration test](https://github.com/HerbCaudill/tasks/blob/57f3607/e2e/integration/app-update.spec.ts) and the scaffold's [template](../scaffold/templates/e2e/pwa/update.spec.ts). Neither Chrome nor Playwright's WebKit reproduces iPhone's background freezing, so check a real installed iPhone app by hand after a release.
+- **`beforeunload` guards:** it dispatches a cancelable `beforeunload` event. Drafts and pending saves should use these, because they also make closing the tab ask first.
+- **Update holds:** `useHoldUpdates(held, message)` covers work a reload would lose that should not make closing the tab ask `Leave site?`. Examples are a game in progress, a half-typed word or an open session. The message replaces "Finish saving your changes, then try again." when someone presses the fallback button.
+
+Asynchronous saves, such as IndexedDB or server writes, must hold updates from the moment they start until they finish, through either mechanism. A new app has no drafts yet, but adding editors, games or persistence must include this integration.
+
+Verify with unit tests that drive a fake registration and its workers' state changes, with fake timers. Cover:
+
+- periodic and on-return checks
+- install on hide, the guard blocking a hidden install, and the retry that follows
+- install on start, and on return after a long absence
+- no install after input, including input made before the component mounted
+- a first visit's worker not counting as an update
+- another window activating an update, including while this window is still saving
+- holds
+- the fallback button after an hour
+- new unsaved work during activation
+- failure and retry
+
+Also exercise two builds with a real service worker on an isolated production preview origin. The template's real-worker spec covers four cases:
+
+- two windows, one with a draft
+- an update another window activated at once
+- a window no worker controlled yet
+- the fallback button
+
+Its config gives each checkout its own preview port and generous timeouts. Its proxy passes every request through, without the cache headers that would turn a changed worker into a 304. It checks the page title, so another app on the port can't pass in its place. Simulate hiding by overriding `document.visibilityState` and dispatching `visibilitychange`, and use Playwright's clock for the fallback. Chrome worker updates bypass Playwright request interception, so serve a changed worker response from a real server. See Tasks' [integration test](https://github.com/HerbCaudill/tasks/blob/5d118ea/e2e/integration/app-update.spec.ts) and the scaffold's [template](../scaffold/templates/e2e/pwa/update.spec.ts). Neither Chrome nor Playwright's WebKit reproduces iPhone's background freezing, so check a real installed iPhone app by hand after a release.
 
 ## Focus and page zoom
 
