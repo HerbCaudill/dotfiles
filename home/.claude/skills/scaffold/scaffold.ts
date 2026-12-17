@@ -179,6 +179,10 @@ function main() {
     join(projectPath, "src/components/UpdateNotice.tsx"),
   )
   copyTemplate(
+    "src/components/updateTiming.ts",
+    join(projectPath, "src/components/updateTiming.ts"),
+  )
+  copyTemplate(
     "src/components/tests/UpdateNotice.test.tsx",
     join(projectPath, "src/components/tests/UpdateNotice.test.tsx"),
   )

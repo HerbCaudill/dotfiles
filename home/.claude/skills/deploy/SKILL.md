@@ -56,7 +56,7 @@ It reads the Vercel token from the CLI's `auth.json` (or `VERCEL_TOKEN`) and the
 2. **Check DNS.** `dig <project-name>.herbcaudill.com CNAME +short` should return the Vercel host.
 3. **Check the site** at `https://<project-name>.herbcaudill.com`.
 
-For web apps and PWAs, apply the [mobile-pwa skill](../mobile-pwa/SKILL.md) during verification. Check the live HTML, manifest, icon URLs, waiting-worker update notice, and desktop/mobile rendering. Use an isolated production preview origin for real worker update tests. Report physical iPhone checks separately; browser emulation cannot confirm the installed app's native top blur or keyboard behavior.
+For web apps and PWAs, apply the [mobile-pwa skill](../mobile-pwa/SKILL.md) during verification. Check the live HTML, manifest, icon URLs, silent waiting-worker updates, and desktop/mobile rendering. Use an isolated production preview origin for real worker update tests. Report physical iPhone checks separately; browser emulation cannot confirm the installed app's native top blur or keyboard behavior.
 
 ## Beads and Dolt metadata branches
 

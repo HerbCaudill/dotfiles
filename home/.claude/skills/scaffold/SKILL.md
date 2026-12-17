@@ -8,7 +8,7 @@ user_invocation: scaffold <project-name>
 
 ## Overview
 
-Scaffold a frontend-only PWA with React, TypeScript, Vite, Tailwind v4, shadcn/ui, and IBM Plex fonts. Start with a small working app that has its own placeholder icon, explicit update notice, immobile header, and scrolling content. Apply the [app-design skill](../app-design/SKILL.md) as features are added: desktop apps should be usable from the keyboard, hotkeys should be discoverable with a desktop reference, and search should show all matches or use infinite paging when needed. Apply the [mobile-pwa skill](../mobile-pwa/SKILL.md) for the defaults and verification requirements.
+Scaffold a frontend-only PWA with React, TypeScript, Vite, Tailwind v4, shadcn/ui, and IBM Plex fonts. Start with a small working app that has its own placeholder icon, silent updates, immobile header, and scrolling content. Apply the [app-design skill](../app-design/SKILL.md) as features are added: desktop apps should be usable from the keyboard, hotkeys should be discoverable with a desktop reference, and search should show all matches or use infinite paging when needed. Apply the [mobile-pwa skill](../mobile-pwa/SKILL.md) for the defaults and verification requirements.
 
 ## Usage
 
@@ -52,7 +52,7 @@ The script:
 - Creates App.tsx with a solid, full-width sticky header and independently scrolling "Hello" content
 - Uses the supplied app-specific SVG as the favicon and generates Apple touch, 192px, 512px, and maskable PNG icons
 - Adds `pnpm icons:generate` so later icon changes update every size together
-- Configures prompt-based PWA updates and mounts the Tasks-style lower-left "Update now" notice with save guards and per-window reload consent
+- Configures prompt-based PWA updates and mounts the Tasks-style silent updater, which installs updates while the app is hidden or just started, honors save guards and per-window reload consent, and falls back to a lower-left "Update now" notice
 - Locks the document and prevents input-focus zoom and page pinch zoom, including Safari gestures
 - Uses the default iOS status bar and avoids extra blur-workaround padding
 - Adds `.oxfmtrc.json` with project settings
@@ -73,8 +73,8 @@ The script:
 ~/code/herbcaudill/<project-name>/
 ├── src/
 │   ├── components/
-│   │   ├── UpdateNotice.tsx # Explicit PWA update flow
-│   │   ├── tests/         # Update notice behavior tests
+│   │   ├── UpdateNotice.tsx # Silent PWA update flow
+│   │   ├── tests/         # Update behavior tests
 │   │   └── ui/          # shadcn components
 │   ├── lib/
 │   │   └── utils.ts     # shadcn utils (cn function)
