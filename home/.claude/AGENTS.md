@@ -173,6 +173,10 @@ Do not use Claude Code's per-project memory directory at `~/.claude/projects/...
 - Google Drive [macOS only]: `~/Library/CloudStorage/GoogleDrive-herb@devresults.com/My Drive`. Google Docs, Sheets, and Slides are cloud-only stubs. Use `gws-*` skills only when Google's first-party tools cannot do the work. For Google Workspace API calls, use `gws-delegated`; use raw `gws` only for authentication diagnostics, schema discovery, help, or skill generation.
 - X (Twitter) API: use `xurl --app bookmarks`. Its OAuth 2 login works on only one machine at a time; signing in on one device invalidates the other. It is currently signed in on the mini, so run X API work there rather than re-authenticating on the Mac. A bookmark export script lives at `C:\Users\herb\setup\exportBookmarks.ts` on the mini and writes `documents/X bookmarks.md` and `documents/x-bookmarks/bookmarks.json` in the notes vault.
 
+## DevResults company data
+
+DevResults' deals, clients, cash, standups, team schedule and on-call rota, Work requests and weekly meetings live in x3 (https://x3.devresults.com). Look there before Slack, Drive or the notes vault for those. Use its MCP tools, from the `x3` server; start with `search` when you don't know a record's id, and link Herb to the pages results give. Reading needs no approval. A tool that changes data returns a preview without `approved: true`: show Herb the preview, and set `approved` only once he has agreed to that exact change.
+
 ## DevResults repository [macOS only]
 
 Never use local editing, patch, Git, test, or formatting tools on the mounted Windows checkout at `~/Code/devresults/devresults` or `/Volumes/[C] Windows 11/...`. Use the `devresults` skill. This restriction does not apply to sibling repositories under `~/Code/devresults`.
