@@ -13,7 +13,10 @@ async function main() {
     process.execPath,
     [entry, "--socket", join(root, "agent/control.sock"), ...process.argv.slice(2)],
     {
+      // The CLI runs from its release, where its protocol document lives, and reads relative
+      // input paths from the caller's directory.
       cwd: release.path,
+      env: { ...process.env, TASKS_CALLER_CWD: process.cwd() },
       stdio: "inherit",
       windowsHide: true,
     },

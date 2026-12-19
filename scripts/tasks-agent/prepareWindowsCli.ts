@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { privateDirectory } from "./privateDirectory.ts"
 import { getWindowsCli } from "./getWindowsCli.ts"
 
-/** Compile only the transport CLI outside its immutable release, without runtime dependencies. */
+/** Compile the CLI and the schemas it validates into one file outside its immutable release. */
 export async function prepareWindowsCli(
   /** Managed installation root. */
   root: string,
@@ -38,7 +38,6 @@ export async function prepareWindowsCli(
     platform: "node",
     format: "esm",
     target: "node24",
-    packages: "external",
     write: false,
     metafile: true,
   })
@@ -48,7 +47,7 @@ export async function prepareWindowsCli(
       output.imports.some(item => !item.path.startsWith("node:")),
     )
   )
-    throw new Error("The Windows CLI must not require external packages")
+    throw new Error("The Windows CLI must bundle its packages rather than require them")
   const source = result.outputFiles[0].contents
   await writeFile(join(staging, "main.mjs"), source, { mode: 0o600 })
   await writeFile(

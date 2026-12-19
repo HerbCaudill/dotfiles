@@ -18,6 +18,8 @@ let
   cli = pkgs.writeShellScriptBin "tasks" ''
     set -eu
     release="$(${controller}/bin/tasks-agent release-path)"
+    # Relative --input paths resolve against the caller's directory, not the release.
+    export TASKS_CALLER_CWD="$PWD"
     cd "$release"
     exec ${pkgs.nodejs_24}/bin/node --import tsx src/agent/cli/main.ts \
       --socket ${lib.escapeShellArg "${root}/agent/control.sock"} "$@"
