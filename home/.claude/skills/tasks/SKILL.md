@@ -21,6 +21,19 @@ Pass JSON through `--input -` or a private UTF-8 file. Keep multiline descriptio
 tasks capture --request-id source-event-001 --input capture.json
 ```
 
+Input shapes that are known to work (verified on the mini, December 19, 2026; `--help` doesn't list fields, and the release docs below are only on the Mac):
+
+| Command | Input |
+| --- | --- |
+| `get` | `{ "kind": "task" \| "project", "id": "<id>" }` |
+| `update-task` | `{ "taskId": "<id>", "changes": { "title": "…" } }` |
+| `reorder-task` (move to Tasks) | `{ "taskId": "<id>", "projectId": null, "status": "open", "position": "after" }` (rejected without `position`) |
+| `complete`, `delete-task` | `{ "taskId": "<id>" }` |
+| `hide-until` | `{ "taskId": "<id>", "date": "YYYY-MM-DD" }` |
+| `save-description` | `{ "target": "task", "id": "<id>", "base": "<current text>", "text": "<full new text>", "editorId": "…", "submissionId": "<request ID>" }` |
+
+An `invalid` status means the shape is wrong, not that the target is missing. On Windows, call `tasks` from PowerShell or through `cmd /c tasks.cmd`; Git Bash doesn't find the `.cmd` shim by name.
+
 `capture.json` contains `{ "title": "Arrange the visit", "eventKey": "source-event-001" }`. Preserve the same request ID, event key and complete input across retries. A different intended write needs a new request ID; never reuse an event key with changed input. Capture, project creation and promotion require event keys.
 
 Use only writes authorized by the current task or workflow. Ordinary authorized writes need no extra per-write confirmation. Clarify an unclear target or destructive intent before dispatch. Do not infer permission to enroll, migrate, activate scheduled writers or delete storage from permission to edit a task.
