@@ -23,7 +23,7 @@ This skill covers two things: using the X, Bluesky, and Matter CLIs, and working
 
 X authentication lives on the mini. Apply [mini](../mini/SKILL.md) and use `xurl --app bookmarks`; from the Mac, run it through `ssh mini`. Never reauthenticate X on the Mac, which would invalidate the mini's login.
 
-- List bookmarks with a GET request to `/2/users/16202589/bookmarks?max_results=100`. Follow each response's `meta.next_token` using `pagination_token` until no token remains or the 800-post API window is reached. Do not treat the first page as the complete queue.
+- Build the review queue with `pnpm -s bookmarks:queue`, as described in "Establish the queue". To list bookmarks directly, GET `/2/users/16202589/bookmarks?max_results=100` and follow each response's `meta.next_token` using `pagination_token` until no token remains or the 800-post API window is reached. Do not treat the first page as the complete list.
 - Request `tweet.fields=created_at,author_id,entities,note_tweet,article,referenced_tweets,attachments` with author, referenced-post, and media expansions. Include user names and handles, and media URLs, variants, alt text, and duration as needed. Read a specific post through `/2/tweets/<post-id>` with the same relevant fields.
 - Preserve post IDs as the stable identities. Expand links from both normal and long-post URL entities. The maintained export can contain historical posts that are no longer bookmarked, so verify current presence through the live list.
 - Remove an authorized bookmark with `xurl --app bookmarks unbookmark <post-id>`. Then independently paginate the live list and verify the ID is absent. Apply the decision rules below before any removal.
@@ -57,15 +57,30 @@ Once the reading capture is verified, apply the decision-and-removal rules below
 
 ### Establish the queue
 
-Read the existing vault review log and any supplied handoff before acting. Merge by post ID, preserving newer decisions and distinguishing proposals from completed actions. The current log is `documents/X bookmark review.md` in Herb's notes vault. Re-read it before each decision write to preserve concurrent or synced changes.
+Build the queue with `pnpm -s bookmarks:queue`, run on the mini from `C:\Code\HerbCaudill\leo` (from the Mac, through `ssh mini`). Don't page the APIs or match IDs against the logs yourself. It fully paginates both live lists, reads the decision entries in both review logs, and prints JSON for `x` and `bluesky`:
 
-Use the agreed frozen export in its existing order and retain its original item numbers. Do not sort by post date, batch the decisions, pre-filter by topic, or quietly replace the queue with a fresh export. New arrivals belong to a separate intake unless Herb expands the scope.
+- `undecided`: live bookmarks with no recorded decision, in live-list order, each with its post ID or AT URI, author and link. Present them in that order. `null` means the live list or log couldn't be read, so the queue is unknown, not empty.
+- `deferred`, `pendingCaptures` and `outstandingRemovals`: logged bookmarks that still need work, each with its log entry and whether it is still live. Resume these as outstanding actions, not as new items. A decided bookmark that is still live is an outstanding removal unless Herb chose to keep it.
+- `gaps`: sources that couldn't be read. Report each one and continue with the other platform. Never fill in a queue from the archives, which retain removed posts.
+- `warnings`: log entries the command couldn't key to a post, usually because their number is missing from the section's queue list. Report them.
 
-Reconcile the frozen queue against a freshly paginated live bookmark list. The maintained export retains removed items. Skip verified prior removals, recording them as already absent without inventing a reason or claiming the agent removed them. Recheck live presence before presenting an item if the live state may have changed.
+The command excludes the completed October 25, 2026 X campaign's 145 frozen posts, which it reads from `C:\Users\herb\setup\bookmarks-review-2026-10-25.md` (original Mac copy: `~/.local/share/x-bookmarks/bookmarks-2026-10-25.md`). Archive entries and intake completion receipts are not decisions.
 
-Never hand-edit the maintained vault exports `documents/X bookmarks.md` or `documents/x-bookmarks/bookmarks.json`. Save research artifacts outside those files. Preserve the frozen source too.
+Read the review log and any supplied handoff before acting. The logs are `documents/X bookmark review.md` and `documents/Bluesky bookmark review.md` in Herb's notes vault. Re-read the log before each decision write to preserve concurrent or synced changes. Don't sort by post date, batch the decisions, or pre-filter by topic. Recheck live presence before presenting an item if the live state may have changed.
 
-For the October 25, 2026 review, the frozen 145-item export is `C:\Users\herb\setup\bookmarks-review-2026-10-25.md` on the mini; its original Mac copy is `~/.local/share/x-bookmarks/bookmarks-2026-10-25.md`. These paths identify that campaign, not a permanent requirement for future queues.
+Never hand-edit the maintained vault exports `documents/X bookmarks.md` or `documents/x-bookmarks/bookmarks.json`. Save research artifacts outside those files. Preserve the frozen campaign source too.
+
+### Log format
+
+`bookmarks:queue` reads decisions from the logs' structure, so write entries in this format:
+
+- Start each review with a `## Morning review, YYYY-MM-DD` section that lists its queue as numbered lines, each holding the post ID or AT URI in backticks: ``1. [Name (@handle)](link) – posted YYYY-MM-DD – `<id>` – summary``. X numbers restart in each section. Bluesky numbers continue from the last item in its log.
+- Give each reviewed item a `### N. Author – topic` entry, where N is its queue number. Put research in a `Researched YYYY-MM-DD: …` paragraph.
+- Record the decision in a `Decision, YYYY-MM-DD: …` paragraph that names Herb's choice, and later results in `Discussion outcome, YYYY-MM-DD: …`. Write "Herb chose Keep" when he keeps a bookmark.
+- Record a deferral in a `Deferred, YYYY-MM-DD: …` paragraph.
+- Write "removal pending" or "capture pending" for an approved action that isn't verified yet, and later "Unbookmarked; the live list re-read confirmed it absent" or "capture verified" once it is.
+
+After writing a decision, rerun the command and check that the item has left `undecided` and appears in no follow-up list unless something is still outstanding.
 
 ### Research before presentation
 
@@ -121,7 +136,7 @@ If Herb asks to send another source to an existing discussion, send it to that s
 
 Herb gives standing authorization to remove a bookmark once he makes its decision and any required capture or handoff succeeds. Do not ask a second “remove now?” question. An explicit discard needs no other capture. A request to start a discussion can resolve the bookmark once the session is created. If he explicitly wants to keep a bookmark, preserve it and record the keep decision.
 
-A factual question, process correction, tentative reaction, or request to continue past an unresolved item is not automatically a removal decision. Clarify genuine ambiguity once. Record deferred items explicitly so they are not lost when the pointer advances. Never let the goal of draining the queue substitute for an individual decision.
+A factual question, process correction, tentative reaction, or request to continue past an unresolved item is not automatically a removal decision. Clarify genuine ambiguity once. Record deferred items explicitly, with a `Deferred, YYYY-MM-DD:` paragraph, so they are not lost when the pointer advances. Never let the goal of draining the queue substitute for an individual decision.
 
 Check the command result, then independently paginate the live bookmarks and verify the ID is absent. A successful idempotent unbookmark establishes the final state, not that this invocation caused a removal that had already happened. If the mini or verification is unavailable, record the approved action as pending and retry safely later; do not claim completion.
 
