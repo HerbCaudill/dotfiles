@@ -69,10 +69,15 @@ export function UpdateNotice(
       changed()
     }
 
+    // The worker this window started under, to tell whether another replaced it before we could watch.
+    const startedUnder = navigator.serviceWorker?.controller
+
     // Workbox reports a waiting worker only after a short delay, and activation only to windows it
     // already told and that had a controller. A window opened before any worker controlled it, or one
     // whose update another window activated quickly, would never hear. The registration always tells.
     current.activate = registerSW({
+      // Override the default immediate reload, so a window in use waits until it is hidden.
+      onNeedReload: activated,
       onRegisteredSW: (_url, registration) => {
         current.registration = registration
         if (!registration) return
@@ -83,6 +88,7 @@ export function UpdateNotice(
           watch(registration.installing)
         }
         watchUpdates()
+        if (startedUnder && registration.active && registration.active !== startedUnder) activated()
         registration.addEventListener("updatefound", watchUpdates)
       },
     })

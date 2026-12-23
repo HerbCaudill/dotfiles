@@ -11,7 +11,7 @@ test("installs an update while each window is hidden, once its draft is gone", a
     await startInUse(page, origin)
     const other = await context.newPage()
     await other.goto(origin)
-    await other.keyboard.press("Shift")
+    await use(other)
     await addDraft(other)
     await mark(page)
     await mark(other)
@@ -53,6 +53,52 @@ test("reloads a window whose update another window activated at once", async ({
   })
 })
 
+test("reloads a window whose update activated before the app was watching", async ({
+  page,
+  baseURL,
+}) => {
+  await withReleases(baseURL!, async (origin, release) => {
+    // Hold back the registration, as a slow start would, until the new worker is active.
+    await page.addInitScript(() => {
+      const register = ServiceWorkerContainer.prototype.register
+      const held = new Promise<void>(resolve => Object.assign(window, { startWatching: resolve }))
+      ServiceWorkerContainer.prototype.register = async function (...options) {
+        const registration = await register.apply(this, options)
+        await held
+        return registration
+      }
+    })
+    await startInUse(page, origin)
+    await mark(page)
+    await release(page, { activateAtOnce: true })
+    await page.evaluate(() => (window as unknown as { startWatching: () => void }).startWatching())
+    await Promise.all([page.waitForEvent("load"), hide(page)])
+    expect(await isMarked(page)).toBe(false)
+  })
+})
+
+test("leaves a window in use alone when another window installs the update", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await withReleases(baseURL!, async (origin, release) => {
+    await startInUse(page, origin)
+    const other = await context.newPage()
+    await other.goto(origin)
+    await use(other)
+    await mark(other)
+    await release(page)
+    // Workbox reports the waiting worker on a short timer, then offers to reload by itself.
+    await other.waitForTimeout(1000)
+    await Promise.all([page.waitForEvent("load"), hide(page)])
+    await other.waitForTimeout(1000)
+    expect(await isMarked(other)).toBe(true)
+    await Promise.all([other.waitForEvent("load"), hide(other)])
+    expect(await isMarked(other)).toBe(false)
+  })
+})
+
 test("reloads a window that no worker controlled yet", async ({ page, baseURL }) => {
   await withReleases(baseURL!, async (origin, release) => {
     // A first visit stays uncontrolled, so the browser reports no controller change to it.
@@ -62,7 +108,7 @@ test("reloads a window that no worker controlled yet", async ({ page, baseURL })
       await navigator.serviceWorker.ready
     })
     expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull()
-    await page.keyboard.press("Shift")
+    await use(page)
     await mark(page)
     await release(page)
     await Promise.all([page.waitForEvent("load"), hide(page)])
@@ -207,7 +253,17 @@ async function startInUse(
     await navigator.serviceWorker.ready
   })
   await page.reload()
-  // A start counts as unnoticed until the first input.
+  await use(page)
+}
+
+/** Touch the app once it is listening. A start counts as unnoticed until the first input. */
+async function use(
+  /** The page to touch. */
+  page: Page,
+) {
+  // The page finishes loading before React mounts the app, and listeners follow the first render.
+  await expect(page.locator("#root")).not.toBeEmpty()
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 100)))
   await page.keyboard.press("Shift")
 }
 
