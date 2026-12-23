@@ -11,7 +11,7 @@ test("installs an update while each window is hidden, once its draft is gone", a
     await startInUse(page, origin)
     const other = await context.newPage()
     await other.goto(origin)
-    await use(other)
+    await touch(other)
     await addDraft(other)
     await mark(page)
     await mark(other)
@@ -86,7 +86,7 @@ test("leaves a window in use alone when another window installs the update", asy
     await startInUse(page, origin)
     const other = await context.newPage()
     await other.goto(origin)
-    await use(other)
+    await touch(other)
     await mark(other)
     await release(page)
     // Workbox reports the waiting worker on a short timer, then offers to reload by itself.
@@ -108,7 +108,7 @@ test("reloads a window that no worker controlled yet", async ({ page, baseURL })
       await navigator.serviceWorker.ready
     })
     expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull()
-    await use(page)
+    await touch(page)
     await mark(page)
     await release(page)
     await Promise.all([page.waitForEvent("load"), hide(page)])
@@ -253,11 +253,11 @@ async function startInUse(
     await navigator.serviceWorker.ready
   })
   await page.reload()
-  await use(page)
+  await touch(page)
 }
 
 /** Touch the app once it is listening. A start counts as unnoticed until the first input. */
-async function use(
+async function touch(
   /** The page to touch. */
   page: Page,
 ) {
