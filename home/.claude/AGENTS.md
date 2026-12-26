@@ -57,6 +57,7 @@ When you start a thread, subagent, or delegated task, choose its settings by rol
 | ---------------- | ----------- | ------------------- | ------ | -------------------------------------------------------------------------------------- |
 | `default`        | Claude Code | `claude-opus-5-6`   | high   | Anything not listed below, especially architecture and planning, review, and UI design |
 | `author`         | Claude Code | `claude-sonnet-5-6` | high   | High-volume authoring                                                                  |
+| `agent`          | Codex       | `gpt-6.2-sol`       | high   | Leo's background agents, which only run on Codex                                       |
 | `bulk`           | Codex       | `gpt-6.1-terra`     | low    | Simple tasks at high volume                                                            |
 | `bulk-min`       | Codex       | `gpt-6-luna`        | low    | Trivial tasks at very high volume                                                      |
 | `writer`         | Claude Code | `claude-opus-5-6`   | high   | Prose people read, such as the morning briefing                                        |
